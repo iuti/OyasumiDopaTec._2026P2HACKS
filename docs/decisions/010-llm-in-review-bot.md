@@ -11,6 +11,7 @@
   - Discord への窓口は全部 NEMU にする。
 - API キーは Worker の Secret `ANTHROPIC_API_KEY` にだけ置く。無ければ AI の機能だけが止まり、ほかは今までどおり動く。
 - モデルは2段にする。軽い処理は `claude-haiku-5-5`、読んで考える処理（PR の要約、分解、感想の整理）は `claude-opus-5-5`。Worker の `LLM_MODEL_FAST`・`LLM_MODEL_SMART` で変えられる。
+- ダイジェストは、最初は PR・Issue を1件1行で並べる形だったが、読んでも何が進んだか・だれが何をすればいいかがつかみにくかった（2026-12-01 こうのすけ「上手くまとめて見やすく」）。同じ目的のものをまとめて「ひとことで」「進んだこと」「手が要ること」の形にした（#41）。書いてあることだけをまとめ、推測や評価を足さないのは変えない。
 - 感想の整理は、最初は Haiku だったが、前後の会話から意味をくみ取れなかった（2026-11-28 こうのすけ「文脈を理解できるようにしてほしい」）。前後の会話とスレッドの Issue を渡し、Opus にした。Discord のコマンドは裏の仕事を30秒しか待たないので、Opus が20秒で答えなければ Haiku でやり直す。
 - SDK（`@anthropic-ai/sdk`）は使わず、`fetch` で Messages API を直接呼ぶ（`llm.mjs`）。
 - 答えの形が決まっているものは structured outputs（`output_config.format`）で JSON にしてもらう。

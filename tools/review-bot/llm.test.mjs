@@ -102,6 +102,8 @@ test('API キーが無いとき・summarize: false のとき・PR でないと�
 
 // ---------- #23 ダイジェストの投稿（文は Dot などが作る） ----------
 
+const ISSUES = 'https://github.com/noriakiumei/OyasumiDopaTec._2026P2HACKS/issues';
+
 test('ダイジェストは AI を使わず、フォーラムの「ダイジェスト」スレッドに書く。@ログイン名は名前になり、通知はしない', async () => {
   const before = llmRequests.length;
   const r = await call('post_digest', { title: '11/28 朝のダイジェスト', content: '**進んだこと**\n・#31 ガチャ（@iuti）がマージされた\n・`@iuti` はそのまま、@someone も' });
@@ -110,7 +112,7 @@ test('ダイジェストは AI を使わず、フォーラムの「ダイジェ�
   const thread = [...channels.values()].find((c) => c.name === 'ダイジェスト');
   assert.ok(thread);
   const post = messages.get(thread.id).at(-1);
-  assert.equal(post.content, '📰 **11/28 朝のダイジェスト**\n**進んだこと**\n・#31 ガチャ（<@111>）がマージされた\n・`@iuti` はそのまま、@someone も');
+  assert.equal(post.content, `📰 **11/28 朝のダイジェスト**\n**進んだこと**\n・[#31](<${ISSUES}/31>) ガチャ（<@111>）がマージされた\n・\`@iuti\` はそのまま、@someone も`);
   assert.deepEqual(post.allowed_mentions, { parse: [] });
   assert.match(r.url, new RegExp(`/${thread.id}/${post.id}$`));
 
@@ -119,6 +121,25 @@ test('ダイジェストは AI を使わず、フォーラムの「ダイジェ�
   await call('post_digest', { content: '夕方の分' });
   assert.equal([...channels.values()].filter((c) => c.name === 'ダイジェスト').length, 1);
   assert.equal(messages.get(thread.id).at(-1).content, '夕方の分');
+});
+
+test('ダイジェストの #12 は Issue・PR へのリンクになる。コード・リンク・URL の中は変えず、2000文字を超えるならリンクにしない', async () => {
+  const content = [
+    'NEMU が未読だけ読むようになった（#39, #35）。PR#38 も',
+    '`#40` と [#7](https://example.com) と https://github.com/a/b/pull/9#issuecomment-1 と &#12; と #1a はそのまま',
+  ].join('\n');
+  await call('post_digest', { content });
+  const thread = [...channels.values()].find((c) => c.name === 'ダイジェスト');
+  assert.equal(
+    messages.get(thread.id).at(-1).content,
+    [
+      `NEMU が未読だけ読むようになった（[#39](<${ISSUES}/39>), [#35](<${ISSUES}/35>)）。PR[#38](<${ISSUES}/38>) も`,
+      '`#40` と [#7](https://example.com) と https://github.com/a/b/pull/9#issuecomment-1 と &#12; と #1a はそのまま',
+    ].join('\n'),
+  );
+  const long = '#1 ' + 'あ'.repeat(1990);
+  await call('post_digest', { content: long });
+  assert.equal(messages.get(thread.id).at(-1).content, long);
 });
 
 test('DISCORD_DIGEST_CHANNEL_ID があればそのチャンネルに書く。空・長すぎる文はエラー', async () => {
