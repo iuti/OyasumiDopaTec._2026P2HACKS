@@ -25,10 +25,22 @@ export function linkMembers(cfg, text) {
   return String(text).replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, (all, pre, login) => (cfg.members[login.toLowerCase()] ? `${pre}<@${cfg.members[login.toLowerCase()]}>` : all));
 }
 
+// 文の中の #12 を、その Issue・PR へのリンクにする（GitHub は issues/12 が PR なら PR に飛ばしてくれる）。
+// <> で囲んでプレビュー（埋め込み）は出さない。`コード`・[…](…)・URL の中は変えない
+export function linkNumbers(cfg, text) {
+  return String(text)
+    .split(/(`[^`\n]*`|\[[^\]\n]*\]\([^)\n]*\)|<?https?:\/\/[^\s>]+>?)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/(^|[^&#\d])#(\d+)(?![\w-])/g, (all, pre, n) => `${pre}[#${n}](<https://github.com/${cfg.repo}/issues/${n}>)`)))
+    .join('');
+}
+
 export async function postDigest(cfg, kit, { content, title }) {
   if (!String(content || '').trim()) throw new Error('content（書く文）が空だよ');
-  const text = linkMembers(cfg, [title ? `📰 **${title}**` : '', String(content).trim()].filter(Boolean).join('\n'));
-  if (text.length > 2000) throw new Error(`長すぎる（${text.length} 文字）。Discord は2000文字までなので、短くするか分けて送ってね`);
+  const plain = linkMembers(cfg, [title ? `📰 **${title}**` : '', String(content).trim()].filter(Boolean).join('\n'));
+  if (plain.length > 2000) throw new Error(`長すぎる（${plain.length} 文字）。Discord は2000文字までなので、短くするか分けて送ってね`);
+  // リンクにすると長くなる。2000文字を超えるなら、リンクなしで書く
+  const linked = linkNumbers(cfg, plain);
+  const text = linked.length <= 2000 ? linked : plain;
   const target = await digestTarget(cfg, kit);
   const msg = await kit.say(cfg, target, text);
   const ch = await kit.channel(cfg);

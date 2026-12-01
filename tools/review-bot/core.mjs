@@ -533,8 +533,8 @@ const tools = {
   post_digest: {
     description: () =>
       'チーム全体へのお知らせ（朝夕のダイジェスト、放置ブランチ・Issue の見回り結果など）を Discord のダイジェストの場所に書く。' +
-      '文は呼ぶ側が作る（NEMU は AI を使わず、そのまま書く）。事実だけを短く、Issue・PR は「#12 タイトル」とリンクで書く。' +
-      '文の中の @GitHubログイン名 は Discord の名前になる（通知はしない）。2000文字まで。',
+      '文は呼ぶ側が作る（NEMU は AI を使わず、そのまま書く）。PR・Issue を並べるのではなく、何が進んだか・だれが何をすれば進むかを要点でまとめる。' +
+      '文の中の #12 は GitHub へのリンクに、@GitHubログイン名 は Discord の名前になる（通知はしない）。2000文字まで。',
     inputSchema: {
       type: 'object',
       properties: {
