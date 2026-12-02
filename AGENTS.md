@@ -88,4 +88,11 @@ Claude Code は `CLAUDE.md` からこのファイルを読み込む。ほかの 
 
 ## 技術スタック
 
-（未定。決まったらここに書く：言語、フレームワーク、起動コマンド、テストコマンド）
+試運用アプリ「ライフベスト」（決めた理由は `docs/decisions/011-lifebest-tech-stack.md`）。
+
+- 形：スマホで使う Web アプリ（PWA）。コードは `app/` に置く
+- 言語・フレームワーク：TypeScript、Next.js（App Router）、Tailwind CSS、Motion
+- 置き場所：Cloudflare Workers（OpenNext）。PR ごとのプレビュー URL は Workers Builds
+- データ：Cloudflare D1 ＋ Drizzle ORM、画像は R2
+- テスト：Vitest、Playwright
+- 起動コマンド・テストコマンド：最初の実装の PR で書く
