@@ -1,4 +1,4 @@
-// ページとページに並べるものの型。保存の形（D1 のテーブル）は #47 で決める。
+// ページとページに並べるものの型。保存の形（D1 のテーブル）は src/db/schema.ts。
 // 画面はこの型だけを見て作れば、保存の仕組みが変わっても影響を受けない。
 
 export type Theme = "magazine" | "record";
@@ -25,4 +25,6 @@ export type Page = {
   theme: Theme;
   visibility: Visibility;
   items: Item[];
+  /** OGP 画像の URL に付けて、直したら画像も変わるようにする（#51） */
+  updatedAt: Date;
 };
