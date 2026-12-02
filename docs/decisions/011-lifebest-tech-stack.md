@@ -1,6 +1,7 @@
 # 011: 試運用アプリ「ライフベスト」を、Next.js の Web アプリにして Cloudflare に置く
 
 - 日付：2026-12-02
+- 変更：2026-12-02 Next.js の Cache Components（`cacheComponents`）は OpenNext の Cloudflare 版で動かないので使わない（`docs/troubleshooting.md`）。ISR のキャッシュは R2 ではなく静的ファイルから読む形にして、準備するものを減らした（#46）
 - 決めた人：作る案（ライフベスト）はこうのすけ（#44 の投票が3案同票になり、こうのすけが選んだ）。技術の選び方は AI の提案（この PR のレビューで決める）
 
 ## 決めたこと
