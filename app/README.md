@@ -47,8 +47,8 @@
    - プロジェクト名：`lifebest`（`wrangler.jsonc` の `name` と同じにする）
    - ルートディレクトリ：`app`
    - ビルドコマンド：`npx opennextjs-cloudflare build`
-   - デプロイコマンド：`npm run db:migrate:remote && npx opennextjs-cloudflare deploy`
-   - 本番以外のブランチのデプロイコマンド：`npm run db:migrate:remote && npx opennextjs-cloudflare upload`
+   - デプロイコマンド：`npm run --if-present db:migrate:remote && npx opennextjs-cloudflare deploy`
+   - 本番以外のブランチのデプロイコマンド：`npm run --if-present db:migrate:remote && npx opennextjs-cloudflare upload`
    - 本番ブランチ：`main`
 3. D1（`lifebest-db`）と R2（`lifebest-media`）はこうのすけのアカウントに作ってあり、`wrangler.jsonc` に書いてある（#46 のコメント）
 4. つないだあとに出した PR には、Cloudflare がプレビュー URL をコメントする。`main` の固定 URL は `https://lifebest.<アカウントのサブドメイン>.workers.dev`
