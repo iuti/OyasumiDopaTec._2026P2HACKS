@@ -95,4 +95,4 @@ Claude Code は `CLAUDE.md` からこのファイルを読み込む。ほかの 
 - 置き場所：Cloudflare Workers（OpenNext）。PR ごとのプレビュー URL は Workers Builds
 - データ：Cloudflare D1 ＋ Drizzle ORM、画像は R2
 - テスト：Vitest、Playwright
-- 起動コマンド・テストコマンド：最初の実装の PR で書く
+- コマンド（`app/` で実行）：起動 `npm run dev`、Cloudflare と同じ環境 `npm run preview`、確認 `npm run typecheck && npm run lint && npm test && npm run e2e`。一覧は `app/README.md`

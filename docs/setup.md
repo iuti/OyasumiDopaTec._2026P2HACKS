@@ -16,5 +16,9 @@
 
 ### ライフベスト（`app/`）
 
-1. Node.js（LTS）をインストールする
-2. 起動コマンドとテストコマンドは、最初の実装の PR で書き足す
+1. Node.js 22 以上をインストールする
+2. `cd app && npm install`
+3. `npm run dev` で http://localhost:3000 が開けば OK
+4. 画面のテストを手元で動かすときは、1回だけ `npx playwright install chromium`
+
+ほかのコマンドと Cloudflare へのつなぎ方は `app/README.md`。
