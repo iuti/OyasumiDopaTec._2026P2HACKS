@@ -9,6 +9,7 @@ export const placeholderPage: Page = {
   displayName: "そうた",
   theme: "magazine",
   visibility: "public",
+  updatedAt: new Date("2026-12-02T00:00:00Z"),
   items: [
     {
       id: "1",

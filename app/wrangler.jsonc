@@ -10,5 +10,15 @@
   },
   // PR ごとのプレビュー URL（Workers Builds が main 以外のブランチで出す）
   "preview_urls": true,
+  // プレビューと本番で同じデータベースと置き場所を使う（試運用なので分けない）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lifebest-db",
+      "database_id": "822e99f6-f165-4b5f-871e-c33ae59fda76",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "lifebest-media" }],
   "observability": { "enabled": true }
 }

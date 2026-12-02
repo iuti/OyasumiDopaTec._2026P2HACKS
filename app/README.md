@@ -16,12 +16,29 @@
 | テスト（関数） | `npm test` |
 | テスト（画面） | `npm run e2e`（初回は `npx playwright install chromium`） |
 | プレビュー URL に対して画面のテスト | `E2E_BASE_URL=https://… npm run e2e` |
+| テーブルを変えたあと、マイグレーションを作る | `npm run db:generate` |
+| 手元の D1 にマイグレーションを当てる | `npm run db:migrate:local`（`npm run dev` の前に1回） |
 
 ## 置き場所
 
 - 画面：`src/app/`（`/`・`/new`・`/p/[id]/edit`・`/p/[id]`・`/p/[id]/opengraph-image`）
 - 型：`src/lib/types.ts`。画面はこの型だけを見て作る
-- 仮のデータ：`src/lib/placeholder.ts`（#47 の API ができたら置きかえる）
+- テーブル：`src/db/schema.ts`、マイグレーション：`drizzle/`
+- ページを作る・読む・直す：`src/db/pages.ts`（API は `src/app/api/pages/`）
+- 仮のデータ：`src/lib/placeholder.ts`（画面を API につなぐ #49・#50 で置きかえる）
+
+## ページの API
+
+| 呼び方 | やること |
+|---|---|
+| `POST /api/pages` `{ displayName, topicId?, referrerPageId? }` | ページを作る。`{ page, editKey }` を返す。`editKey` はこのときだけ返る |
+| `GET /api/pages/{id}` | ページを読む。`private` のページは `X-Edit-Key` が合うときだけ読める。`canEdit` で直せるかがわかる |
+| `PATCH /api/pages/{id}` | 見出し・名前・テーマ・公開範囲・色・並べるもの（全部置きかえ）を直す。`X-Edit-Key` が要る |
+
+- 編集用の秘密は URL の `#key=` に置き、API には `X-Edit-Key` ヘッダーで送る（サーバーのログに残さないため）
+- 新しいページは `private`。シェアのシート（#52）で `unlisted` か `public` にする
+- 入力の上限（名前20字、見出し60字、一言80字、5つまで）は `src/lib/page-input.ts`
+- プレビューと本番は同じ D1 を使う。マイグレーションは足すだけにする（列やテーブルを消す・名前を変えるときは、チームに聞いてから）
 
 ## Cloudflare につなぐ（1回だけ、人の作業）
 
@@ -30,7 +47,8 @@
    - プロジェクト名：`lifebest`（`wrangler.jsonc` の `name` と同じにする）
    - ルートディレクトリ：`app`
    - ビルドコマンド：`npx opennextjs-cloudflare build`
-   - デプロイコマンド：`npx opennextjs-cloudflare deploy`
-   - 本番以外のブランチのデプロイコマンド：`npx opennextjs-cloudflare upload`
+   - デプロイコマンド：`npm run db:migrate:remote && npx opennextjs-cloudflare deploy`
+   - 本番以外のブランチのデプロイコマンド：`npm run db:migrate:remote && npx opennextjs-cloudflare upload`
    - 本番ブランチ：`main`
-3. つないだあとに出した PR には、Cloudflare がプレビュー URL をコメントする。`main` の固定 URL は `https://lifebest.<アカウントのサブドメイン>.workers.dev`
+3. D1（`lifebest-db`）と R2（`lifebest-media`）はこうのすけのアカウントに作ってあり、`wrangler.jsonc` に書いてある（#46 のコメント）
+4. つないだあとに出した PR には、Cloudflare がプレビュー URL をコメントする。`main` の固定 URL は `https://lifebest.<アカウントのサブドメイン>.workers.dev`
