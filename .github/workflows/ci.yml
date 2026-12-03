@@ -41,11 +41,11 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+      - name: Cloudflare 向けのビルド
+        run: npx opennextjs-cloudflare build
       - name: 型
         run: npm run typecheck
       - name: lint
         run: npm run lint
       - name: テスト（関数）
         run: npm test
-      - name: Cloudflare 向けのビルド
-        run: npx opennextjs-cloudflare build
